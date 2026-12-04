@@ -33,8 +33,8 @@ quiet until you drop data files in place.
 
 ## How the budget is calculated
 
-For a **fixed-budget** pipeline (the sample uses 9 hours for sales sync and
-8 days for a handicap refresh) `budget_hours` is just that constant.
+For a **fixed-budget** pipeline (the sample uses 8 days for a handicap
+refresh) `budget_hours` is just that constant.
 
 For a **scheduled** pipeline the budget is:
 
@@ -51,7 +51,10 @@ then (10:04 − 8:04) + 1.5 hours = 3.5 hours.
 The sample schedules, allowances, and file paths live in
 `emit.pipeline_specs()` and are also printed in the Bot Ops runbook. Point
 `GROKBOT_DATA_ROOT` at your own tree (default `data/`) rather than hardcoding
-host paths.
+host paths. Jobs runs once daily at 7:45a PT with a 3 hour scan lag (the
+scan itself can run until around 8:45a). eBay syncs once daily at 6:30a PT,
+plus event-triggered syncs when a sold email arrives; the 1 hour allowance
+makes the overnight budget roughly 25 hours.
 
 ## NYSE days (trader heartbeat)
 
@@ -70,7 +73,7 @@ loaded from a live exchange feed; update it when you copy the sample.
 
 | Name | Condition |
 | --- | --- |
-| Pipeline overdue | `grokbot.pipeline.age_ratio >= 1` for 1 hour 15 minutes, limited to `calendar`, `finance`, `home`, `jobs`, `trader`, and `ls_trading` |
+| Pipeline overdue | `grokbot.pipeline.age_ratio >= 1` for 1 hour 15 minutes, limited to `calendar`, `finance`, `home`, `jobs`, `trader`, `ls_trading`, and `ebay` |
 | Emitter collector failing | `grokbot.collector.ok < 1` for 1 hour 15 minutes |
 
 Email, birds, and backup keep their own stale/failed detectors rather than

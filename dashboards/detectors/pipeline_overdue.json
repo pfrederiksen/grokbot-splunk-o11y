@@ -1,8 +1,8 @@
 {
   "id": "<DETECTOR_ID_PIPELINE_OVERDUE>",
   "name": "Pipeline overdue",
-  "description": "A scheduled pipeline (calendar, finance, home, jobs, trader heartbeat, trading status sync) has missed its schedule: hours since last success exceed the schedule budget (latest run that should have finished + allowance) for 2 hourly samples. Email, birds and backup have their own detectors.",
-  "programText": "r = data('grokbot.pipeline.age_ratio', filter=filter('pipeline', 'calendar', 'finance', 'home', 'jobs', 'trader', 'ls_trading'))\ndetect(when(r >= 1, lasting='1h15m')).publish('Pipeline overdue')\n",
+  "description": "A scheduled pipeline (calendar, finance, home, jobs, trader heartbeat, trading status sync, eBay sync) has missed its schedule: hours since last success exceed the schedule budget (latest run that should have finished + allowance) for 2 hourly samples. Email, birds and backup have their own detectors. eBay uses a daily 6:30a PT slot in emit.py; overnight budget is ~25h.",
+  "programText": "r = data('grokbot.pipeline.age_ratio', filter=filter('pipeline', 'calendar', 'finance', 'home', 'jobs', 'trader', 'ls_trading', 'ebay'))\ndetect(when(r >= 1, lasting='1h15m')).publish('Pipeline overdue')\n",
   "rules": [
     {
       "detectLabel": "Pipeline overdue",
@@ -16,7 +16,7 @@
         }
       ],
       "parameterizedSubject": "Grok Bot pipeline overdue: {{dimensions.pipeline}}",
-      "parameterizedBody": "{{dimensions.pipeline}} is overdue ({{inputs.r.value}}x its schedule budget). See the Bot Ops dashboard runbook: calendar, finance, home, jobs, trader, and ls_trading each have a refresh step.",
+      "parameterizedBody": "{{dimensions.pipeline}} is overdue ({{inputs.r.value}}x its schedule budget). See the Bot Ops dashboard runbook: calendar, finance, home, jobs, trader, ls_trading, and ebay each have a refresh step.",
       "severity": "Warning"
     }
   ],

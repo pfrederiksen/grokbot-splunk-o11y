@@ -517,13 +517,20 @@ def pipeline_specs() -> dict[str, tuple]:
                     daily_slots([(6, 0)]), 2.5),
         "home": (_json_timestamp(root / "home" / "status.json", "asOf"),
                  daily_slots([(6, 20), (10, 20), (14, 20), (18, 20), (22, 20)]), 2.0),
+        # Jobs fires once daily around 7:46a PT; status.json is rewritten when
+        # the scan finishes (around 8:45a; scans can run 1-3h), so allow 3h.
+        # The overnight budget stays well above 24h, so a successful morning
+        # run is not flagged that evening.
         "jobs": (_json_timestamp(root / "jobs" / "status.json", "run_time"),
-                 daily_slots([(7, 45), (14, 45)]), 3.0),
+                 daily_slots([(7, 45)]), 3.0),
         "trader": (_mtime_timestamp(root / "trading" / "journal.md"), rth_slots, 1.0),
         "ls_trading": (_mtime_timestamp(root / "trading" / "trading_block.ts"),
                        daily_slots([(hour, 15) for hour in range(6, 23)]), 1.0),
+        # eBay sync once daily around 6:30a PT, plus event-triggered syncs on
+        # sold emails. A 1h allowance makes the overnight budget ~25h
+        # (24h gap + 1h slack).
         "ebay": (_json_timestamp(root / "ebay" / "summary.json", "last_sync", "generated_at"),
-                 None, 9.0),
+                 daily_slots([(6, 30)]), 1.0),
         "golf": (_mtime_timestamp(root / "golf" / "ghin-data.json"), None, 8 * 24.0),
     }
 

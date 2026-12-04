@@ -92,6 +92,23 @@ class BudgetTests(unittest.TestCase):
         self.assertLess(by_pipe["golf"]["grokbot.pipeline.age_ratio"], 0.75)
 
 
+class PipelineSpecsTests(unittest.TestCase):
+    def test_jobs_is_once_daily_with_scan_lag(self) -> None:
+        _, slots, allowance = emit.pipeline_specs()["jobs"]
+        self.assertEqual(allowance, 3.0)
+        self.assertEqual(slots(pt(2026, 12, 3)), [(7, 45)])
+
+    def test_ebay_is_once_daily_with_overnight_budget(self) -> None:
+        _, slots, allowance = emit.pipeline_specs()["ebay"]
+        self.assertEqual(allowance, 1.0)
+        self.assertIsNotNone(slots)
+        self.assertEqual(slots(pt(2026, 12, 3)), [(6, 30)])
+        # At 6:30a the previous day's slot is still the latest finished run,
+        # so the budget is the 24h gap plus the 1h allowance.
+        budget = emit.pipeline_budget_hours(pt(2026, 12, 3, 6, 30), slots, allowance)
+        self.assertAlmostEqual(budget, 25.0, places=5)
+
+
 class NyseCalendarTests(unittest.TestCase):
     def test_weekend_has_no_rth_slots(self) -> None:
         saturday = pt(2026, 11, 28, 10, 0)

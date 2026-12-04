@@ -67,9 +67,12 @@ budget*: hours since last success divided by (time since the latest run that
 should have finished, plus an allowance). `grokbot.pipeline.age_ratio` ≥ 1
 means a run was missed; 0.75 is the gold "watch" threshold.
 `grokbot.pipeline.overdue_count` and `grokbot.pipeline.warn_count` roll those
-up for the Overview needs-attention row. The **Pipeline overdue** detector
-watches calendar, finance, home, jobs, trader, and trading-status pipelines
-for 1 hour 15 minutes; **Emitter collector failing** fires when
+up for the Overview needs-attention row. Schedules live in `pipeline_specs()`
+in `bin/emit.py`: jobs runs once daily at 7:45a PT with a 3h scan lag, and
+ebay runs once daily at 6:30a PT with a roughly 25h overnight budget (plus
+event-triggered sold-email syncs). The **Pipeline overdue** detector
+watches calendar, finance, home, jobs, trader, trading-status, and ebay
+pipelines for 1 hour 15 minutes; **Emitter collector failing** fires when
 `grokbot.collector.ok` stays below 1 for the same window. Email, birds, and
 backup keep their own stale detectors.
 

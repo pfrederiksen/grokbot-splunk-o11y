@@ -258,10 +258,10 @@ PIPE_ROWS = [
     ("backup", "nightly ~2:00a", "5h", "check the latest backup log and rerun the backup routine"),
     ("finance", "daily ~6:00a", "2.5h", "rerun the finance refresh routine"),
     ("home", "6:20a, then every 4h to 10:20p", "2h", "rerun the home-status refresh (read-only)"),
-    ("jobs", "~7:45a and ~2:45p", "3h", "wait for the next job scan or rerun it"),
+    ("jobs", "once daily ~7:45a (status ~8:45a)", "3h", "wait for the next job scan or rerun it"),
     ("trader", "every 15m in market hours (NYSE days)", "1h", "check the trading heartbeat file during regular hours"),
     ("ls_trading", "hourly :15, 6a-10p", "1h", "rerun the trading status sync"),
-    ("ebay", "fixed 9h budget", "-", "rerun the sales sync routine"),
+    ("ebay", "once daily ~6:30a (plus sold-email syncs)", "1h", "rerun the sales sync routine"),
     ("golf", "fixed 8-day budget", "-", "refresh handicap data after a posted round"),
 ]
 
@@ -334,7 +334,7 @@ def specs() -> dict[str, dict]:
             [C(text("Bot Ops header", nav("Bot Ops",
                 "**Budget** = time since the latest scheduled run that should have finished, plus that pipeline's allowance. "
                 "**Age ratio** = hours since last success ÷ budget; ≥100% means a run was missed. The *Pipeline overdue* detector fires after 2 overdue hourly samples "
-                "(calendar, finance, home, jobs, trader, ls_trading); email, birds and backup have their own detectors.\n\n" + runbook_md(), "Bot Ops")), 12, 3)],
+                "(calendar, finance, home, jobs, trader, ls_trading, ebay); email, birds and backup have their own detectors.\n\n" + runbook_md(), "Bot Ops")), 12, 3)],
             [C(sv("Overdue pipelines", d1("grokbot.pipeline.overdue_count"), scale=ZERO_GOOD), 2, 1),
              C(sv("Near budget (≥75%)", d1("grokbot.pipeline.warn_count"), scale=ZERO_WARN), 2, 1),
              C(sv("Collector errors this run", d1("grokbot.collector.failed_count"), scale=ZERO_GOOD), 2, 1),

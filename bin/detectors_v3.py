@@ -181,19 +181,20 @@ def detector_definitions(email: str = EXAMPLE_EMAIL) -> list[dict[str, Any]]:
             "id": PLACEHOLDERS["Pipeline overdue"],
             "name": "Pipeline overdue",
             "description": (
-                "A scheduled pipeline (calendar, finance, home, jobs, trader heartbeat, trading status sync) "
+                "A scheduled pipeline (calendar, finance, home, jobs, trader heartbeat, trading status sync, eBay sync) "
                 "has missed its schedule: hours since last success exceed the schedule budget (latest run that should "
-                "have finished + allowance) for 2 hourly samples. Email, birds and backup have their own detectors."
+                "have finished + allowance) for 2 hourly samples. Email, birds and backup have their own detectors. "
+                "eBay uses a daily 6:30a PT slot in emit.py; overnight budget is ~25h."
             ),
             "programText": (
-                "r = data('grokbot.pipeline.age_ratio', filter=filter('pipeline', 'calendar', 'finance', 'home', 'jobs', 'trader', 'ls_trading'))\n"
+                "r = data('grokbot.pipeline.age_ratio', filter=filter('pipeline', 'calendar', 'finance', 'home', 'jobs', 'trader', 'ls_trading', 'ebay'))\n"
                 "detect(when(r >= 1, lasting='1h15m')).publish('Pipeline overdue')\n"
             ),
             "rules": [rule(
                 "Pipeline overdue",
                 "Grok Bot pipeline overdue: {{dimensions.pipeline}}",
                 "{{dimensions.pipeline}} is overdue ({{inputs.r.value}}x its schedule budget). "
-                "See the Bot Ops dashboard runbook: calendar, finance, home, jobs, trader, and ls_trading each have a refresh step.",
+                "See the Bot Ops dashboard runbook: calendar, finance, home, jobs, trader, ls_trading, and ebay each have a refresh step.",
                 "Warning",
                 email,
             )],
